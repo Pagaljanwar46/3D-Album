@@ -3,140 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Etienne Planeix - Responsive 3D</title>
+    <title>Etienne Planeix - Responsive High Fidelity</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
             background: #fff; overflow: hidden; 
             font-family: "Helvetica", sans-serif; height: 100vh; 
         }
 
-        #cursor {
-            position: fixed; width: 8px; height: 8px; background: #0033ff;
-            border-radius: 50%; pointer-events: none; z-index: 9999;
-        }
-
+        /* --- UI Layers --- */
         nav, .footer {
             position: fixed; width: 100%; display: flex; justify-content: space-between;
-            padding: 20px; z-index: 1000; font-size: 10px; text-transform: uppercase;
+            padding: 25px; z-index: 1000; font-size: 11px; text-transform: uppercase;
+            font-weight: bold; mix-blend-mode: difference; color: white;
         }
         nav { top: 0; } .footer { bottom: 0; }
 
+        /* --- 3D Scene --- */
         .stage {
             width: 100vw; height: 100vh; display: flex; align-items: center;
-            justify-content: center; perspective: 1000px;
+            justify-content: center; perspective: 1200px;
+            transition: transform 1s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.8s;
         }
 
         #scene {
             position: relative; 
-            /* Base size for desktop, adjusted by JS for mobile */
-            width: 300px; height: 200px;
+            /* Default desktop size */
+            width: 320px; height: 220px;
             transform-style: preserve-3d; will-change: transform;
+        }
+
+        /* MOBILE ADJUSTMENT: Shrink the base container */
+        @media (max-width: 600px) {
+            #scene { width: 160px; height: 110px; }
+            nav, .footer { padding: 15px; font-size: 8px; }
         }
 
         .card {
             position: absolute; width: 100%; height: 100%;
-            transform-style: preserve-3d;
+            transform-style: preserve-3d; background: #eee;
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            background: #eee;
+        }
+        .card img { width: 100%; height: 100%; object-fit: cover; }
+
+        .view-trigger {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #0033ff; color: #fff; padding: 6px 14px; font-size: 9px;
+            border-radius: 2px; opacity: 0; transition: 0.3s; cursor: pointer;
+        }
+        .card:hover .view-trigger { opacity: 1; }
+
+        /* --- Project Profile Layer --- */
+        #project-view {
+            position: fixed; top: 100%; left: 0; width: 100%; height: 100vh;
+            background: #fff; z-index: 500; overflow-y: auto;
+            transition: top 0.8s cubic-bezier(0.7, 0, 0.2, 1);
+            padding: 80px 20px;
+        }
+        #project-view.active { top: 0; }
+
+        .profile-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+            border-top: 1px solid #000; padding-top: 15px; margin-bottom: 30px;
+        }
+        @media (min-width: 800px) { .profile-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .label { font-size: 8px; opacity: 0.5; text-transform: uppercase; }
+        .val { font-size: 11px; }
+
+        .big-title {
+            font-size: 15vw; font-weight: bold; color: #ff3344;
+            line-height: 0.8; text-transform: lowercase; margin: 40px 0;
         }
 
-        .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        .content-img { width: 100%; margin-bottom: 10px; }
 
-        /* Mobile specific tweaks for UI */
-        @media (max-width: 600px) {
-            #scene { width: 180px; height: 120px; } /* Much smaller base for mobile */
-            nav, .footer { padding: 15px; font-size: 8px; }
-            #cursor { display: none; } /* Hide custom cursor on touch devices */
-            * { cursor: auto; }
+        #btn-close {
+            position: fixed; top: 20px; right: 20px; z-index: 2000;
+            background: #000; color: #fff; padding: 8px 15px; font-size: 9px;
+            cursor: pointer; display: none;
         }
+
+        .stage.hidden { transform: scale(0.7); opacity: 0; pointer-events: none; }
     </style>
 </head>
 <body>
 
-    <div id="cursor"></div>
+    <div id="btn-close">CLOSE</div>
 
     <nav>
-        <div style="font-weight: bold;">Etienne Planeix</div>
+        <div>Etienne Planeix</div>
         <div style="display:flex; gap:20px;"><span>Work</span><span>Info</span></div>
     </nav>
 
-    <div class="stage">
+    <div class="stage" id="stage">
         <div id="scene">
-            <div class="card"><img src="https://picsum.photos/400/300?1"></div>
-            <div class="card"><img src="https://picsum.photos/400/300?2"></div>
-            <div class="card"><img src="https://picsum.photos/400/300?3"></div>
-            <div class="card"><img src="https://picsum.photos/400/300?4"></div>
-            <div class="card"><img src="https://picsum.photos/400/300?5"></div>
-            <div class="card"><img src="https://picsum.photos/400/300?6"></div>
+            <div class="card" onclick="openProject('Studio Pomelo')"><img src="https://picsum.photos/400/300?1"><div class="view-trigger">VIEW</div></div>
+            <div class="card" onclick="openProject('Air Design')"><img src="https://picsum.photos/400/300?2"><div class="view-trigger">VIEW</div></div>
+            <div class="card" onclick="openProject('Motion Lab')"><img src="https://picsum.photos/400/300?3"><div class="view-trigger">VIEW</div></div>
+            <div class="card" onclick="openProject('Concept Art')"><img src="https://picsum.photos/400/300?4"><div class="view-trigger">VIEW</div></div>
+            <div class="card" onclick="openProject('Archived')"><img src="https://picsum.photos/400/300?5"><div class="view-trigger">VIEW</div></div>
         </div>
+    </div>
+
+    <div id="project-view">
+        <div class="profile-grid">
+            <div><p class="label">Project</p><p class="val" id="proj-name">Studio Pomelo</p></div>
+            <div><p class="label">Discipline</p><p class="val">Creative Direction</p></div>
+            <div><p class="label">Year</p><p class="val">2026</p></div>
+            <div><p class="label">Location</p><p class="val">Amsterdam</p></div>
+        </div>
+        <div class="big-title" id="big-title">studio pomelo</div>
+        <img class="content-img" src="https://picsum.photos/800/600?10">
+        <img class="content-img" src="https://picsum.photos/800/800?11">
     </div>
 
     <div class="footer">
         <div>© 2026</div>
-        <div>INSTAGRAM / LINKEDIN</div>
+        <div>INSTAGRAM</div>
         <div>HELLO@ETIENNE.COM</div>
     </div>
 
     <script>
         const scene = document.getElementById('scene');
+        const stage = document.getElementById('stage');
+        const projectView = document.getElementById('project-view');
+        const btnClose = document.getElementById('btn-close');
         const cards = document.querySelectorAll('.card');
-        const cursor = document.getElementById('cursor');
 
-        let targetRotation = 0, currentRotation = 0;
-        let targetTiltX = 0, currentTiltX = 0;
-        let targetTiltY = 0, currentTiltY = 0;
-        
-        // Settings that change based on screen size
-        let radius = window.innerWidth < 600 ? 250 : 500; 
+        let targetRot = 0, currentRot = 0;
+        let mouseX = 0, mouseY = 0, curMX = 0, curMY = 0;
+        let isOpen = false;
 
-        const lerp = (start, end, factor) => start + (end - start) * factor;
-
-        function layoutCards() {
-            radius = window.innerWidth < 600 ? 250 : 500; 
+        function updateLayout() {
+            // Smaller radius for mobile (200px vs 550px)
+            const radius = window.innerWidth < 600 ? 200 : 550;
             cards.forEach((card, i) => {
-                const angle = (i / cards.length) * (Math.PI * 2);
-                const x = Math.sin(angle) * radius;
-                const z = Math.cos(angle) * radius;
-                const rotationY = (i / cards.length) * 360;
-                card.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${rotationY}deg)`;
+                const angle = (i / cards.length) * 360;
+                card.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
             });
         }
 
-        window.addEventListener('resize', layoutCards);
-        layoutCards();
+        window.addEventListener('resize', updateLayout);
+        updateLayout();
 
-        // Support both Mouse Wheel and Touch Swiping
-        let touchStartX = 0;
-        window.addEventListener('touchstart', (e) => touchStartX = e.touches[0].clientX);
+        function animate() {
+            if (!isOpen) {
+                currentRot += (targetRot - currentRot) * 0.08;
+                curMX += (mouseX - curMX) * 0.08;
+                curMY += (mouseY - curMY) * 0.08;
+                scene.style.transform = `rotateX(${-curMY * 20}deg) rotateY(${currentRot + (curMX * 30)}deg)`;
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // Wheel for Desktop, Swipe for Mobile
+        window.addEventListener('wheel', (e) => { if(!isOpen) targetRot -= e.deltaY * 0.1; });
+        
+        let touchStart = 0;
+        window.addEventListener('touchstart', (e) => touchStart = e.touches[0].clientX);
         window.addEventListener('touchmove', (e) => {
-            let touchMoveX = e.touches[0].clientX;
-            targetRotation += (touchStartX - touchMoveX) * 0.5;
-            touchStartX = touchMoveX;
-        });
-
-        window.addEventListener('wheel', (e) => {
-            targetRotation += e.deltaY * 0.15;
+            if(!isOpen) {
+                let delta = touchStart - e.touches[0].clientX;
+                targetRot -= delta * 0.5;
+                touchStart = e.touches[0].clientX;
+            }
         });
 
         window.addEventListener('mousemove', (e) => {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
-            targetTiltX = (e.clientY / window.innerHeight - 0.5) * -20;
-            targetTiltY = (e.clientX / window.innerWidth - 0.5) * 20;
+            mouseX = (e.clientX/window.innerWidth)-0.5;
+            mouseY = (e.clientY/window.innerHeight)-0.5;
         });
 
-        function animate() {
-            currentRotation = lerp(currentRotation, targetRotation, 0.08);
-            currentTiltX = lerp(currentTiltX, targetTiltX, 0.08);
-            currentTiltY = lerp(currentTiltY, targetTiltY, 0.08);
-
-            scene.style.transform = `
-                rotateX(${currentTiltX}deg) 
-                rotateY(${currentRotation + currentTiltY}deg)
-            `;
-            requestAnimationFrame(animate);
+        function openProject(name) {
+            isOpen = true;
+            document.getElementById('proj-name').innerText = name;
+            document.getElementById('big-title').innerText = name.toLowerCase();
+            stage.classList.add('hidden');
+            projectView.classList.add('active');
+            btnClose.style.display = "block";
+            document.body.style.overflowY = "auto";
         }
+
+        btnClose.onclick = () => {
+            isOpen = false;
+            stage.classList.remove('hidden');
+            projectView.classList.remove('active');
+            btnClose.style.display = "none";
+            document.body.style.overflowY = "hidden";
+            window.scrollTo(0,0);
+        };
 
         animate();
     </script>
